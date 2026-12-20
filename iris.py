@@ -1,19 +1,38 @@
+"""Shared data-loading helpers for the Iris classification project."""
+from __future__ import annotations
+
 import pandas as pd
-import numpy as np
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score
 
-# Load the datasets
-data = load_iris()
-x =data.data
-y =data.target
+RANDOM_STATE = 41
+TEST_SIZE = 0.20
 
-# Split the data for training and testing
-x_train, x_test, y_train, y_test = train_test_split(x,y, test_size=0.4, random_state=41)
+def load_iris_data(as_frame: bool = False):
+    """Load the complete 150-row Iris dataset bundled with scikit-learn."""
+    return load_iris(as_frame=as_frame)
 
-#StandardScaler
-scaler =StandardScaler()
-x_train = scaler.fit_transform(x_train)
-x_test = scaler.transform(x_test)
+def get_iris_frame() -> pd.DataFrame:
+    """Return features and target in one readable DataFrame."""
+    dataset = load_iris(as_frame=True)
+    frame = dataset.data.copy()
+    frame["species"] = dataset.target.map(dict(enumerate(dataset.target_names)))
+    return frame
+
+def split_iris_data(test_size: float = TEST_SIZE, random_state: int = RANDOM_STATE):
+    """Create a reproducible, stratified train/test split."""
+    dataset = load_iris()
+    return train_test_split(
+        dataset.data,
+        dataset.target,
+        test_size=test_size,
+        random_state=random_state,
+        stratify=dataset.target,
+    )
+
+if __name__ == "__main__":
+    data = get_iris_frame()
+    print(f"Dataset shape: {data.shape}")
+    print(data.head())
+    print("\nClass distribution:")
+    print(data["species"].value_counts().sort_index())
