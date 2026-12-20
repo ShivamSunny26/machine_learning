@@ -1,98 +1,114 @@
 # Machine Learning & Python Practice
 
-A collection of beginner-friendly Python notebooks and scripts covering **Pandas fundamentals** and introductory **machine-learning classification** with the Iris dataset.
+A reproducible beginner project covering Python, NumPy, Pandas and supervised classification with the **Iris dataset**. It includes exploratory data analysis, K-Nearest Neighbors (KNN), a Decision Tree, evaluation metrics, tests and a simple saved-model prediction example.
 
-This repository is a learning workspace: it contains small experiments rather than one packaged application.
+> **Dataset:** the 150-row Iris dataset bundled with scikit-learn. No external CSV download is required.
 
-## What’s included
+## Project contents
 
-| File | Purpose |
+| Path | Purpose |
 | --- | --- |
-| `KNN_model.ipynb` | Trains a K-Nearest Neighbors classifier on the Iris dataset and reports test accuracy. |
-| `decision_tree.ipynb` | Trains a Decision Tree classifier on the same Iris train/test split and reports test accuracy. |
-| `iris.py` | Loads the built-in Iris dataset, creates a train/test split, scales the features, and exposes the shared data variables used by both model notebooks. |
-| `panda.ipynb` | Practice exercises for Pandas Series, NumPy arrays, loops, strings, and basic Python functions. |
-| `iris_data.py` | An additional Iris dataset experiment; currently unfinished and not required by the model notebooks. |
+| `iris.py` | Loads Iris data, creates a DataFrame and makes a stratified train/test split. |
+| `iris_eda.ipynb` | Exploratory analysis: data quality, class balance, distributions, pairplots and correlations. |
+| `KNN_model.ipynb` | KNN training, scaling pipeline, classification report, cross-validation and confusion matrix. |
+| `decision_tree.ipynb` | Decision Tree training, metrics, confusion matrix and tree visualization. |
+| `panda.ipynb` | Deterministic Python, NumPy and Pandas exercises. |
+| `train_models.py` | Trains and compares baseline models using a consistent split and 5-fold cross-validation. |
+| `predict.py` | Loads a saved model and predicts a species from four measurements. |
+| `tests/` | Automated checks for data loading, splitting and prediction input validation. |
 
-## Machine-learning workflow
+## Dataset overview
 
-The two classification notebooks use scikit-learn’s built-in Iris dataset, so no external CSV download is needed.
+The dataset contains 150 flower samples, four numeric measurements and three balanced classes:
 
-1. Load the Iris dataset.
-2. Split the features and labels into training and test sets.
-3. Standardize the features using a scaler fitted only on the training data.
-4. Train a classifier.
-5. Predict the test labels and calculate accuracy.
+- **Features:** sepal length, sepal width, petal length and petal width (centimeters).
+- **Target classes:** setosa, versicolor and virginica.
+- **Rows per class:** 50.
+- **Missing values:** none in the built-in dataset.
 
-The current notebook outputs show **0.88 accuracy for KNN** and **0.93 for the Decision Tree**. These are the saved outputs in the notebooks, not a guarantee that every run or configuration will produce the same result.
+## Setup
 
-## Tech stack
-
-- Python
-- Jupyter Notebook
-- NumPy
-- Pandas
-- scikit-learn
-
-## Getting started
-
-### 1. Clone the repository
+Python 3.10 or newer is recommended.
 
 ```bash
 git clone https://github.com/ShivamSunny26/machine_learning.git
 cd machine_learning
+python -m venv .venv
 ```
 
-### 2. Create and activate a virtual environment
+Activate the environment:
 
-**Windows (PowerShell):**
-
+**Windows PowerShell**
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
-
+**macOS / Linux**
 ```bash
-python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install the learning dependencies
+Install dependencies:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install numpy pandas scikit-learn jupyter
+pip install -r requirements.txt
 ```
 
-### 4. Start Jupyter
+## Run the project
+
+### Explore the dataset
+
+```bash
+python iris.py
+```
+
+### Train and evaluate both models
+
+```bash
+python train_models.py
+```
+
+The comparison includes held-out test accuracy and mean/std of 5-fold cross-validation accuracy on the training data. The scripts also print precision, recall, F1-score and confusion matrices.
+
+### Save models and make a prediction
+
+```bash
+python train_models.py --save-models
+python predict.py 5.1 3.5 1.4 0.2
+```
+
+The prediction command uses the saved Decision Tree by default. Generated model files are stored in `artifacts/` and intentionally excluded from Git.
+
+### Run notebooks
 
 ```bash
 jupyter notebook
 ```
 
-Open `KNN_model.ipynb`, `decision_tree.ipynb`, or `panda.ipynb` from the Jupyter file browser.
+Run `iris_eda.ipynb`, `KNN_model.ipynb`, `decision_tree.ipynb` or `panda.ipynb` from top to bottom.
 
-Run the model notebooks from top to bottom. They import the shared dataset preparation variables from `iris.py`, so keep that file in the repository root.
+### Run tests
 
-## Notes and current limitations
+```bash
+pytest -q
+```
 
-- The notebooks are independent practice exercises, not a production-ready ML application.
-- The model notebooks currently use default classifier settings and a single train/test split. Their accuracy values should not be treated as a robust model comparison.
-- `iris_data.py` is an unfinished experiment and is not part of the documented notebook workflow.
-- The current `requirements.txt` still lists Flask and MySQL dependencies from an earlier project version. The commands above install the packages needed for the notebooks. The dependency file should be updated if you want one-command environment setup.
-- Python cache files such as `__pycache__/` and `*.pyc` should remain untracked.
+GitHub Actions runs the test suite on pushes and pull requests to `main`.
 
-## Future improvements
+## Methodology and responsible interpretation
 
-- Add clear explanations and markdown sections to each notebook.
-- Compare models using a consistent evaluation process and additional metrics.
-- Add reproducible experiments with fixed random seeds and documented parameters.
-- Clean up or remove unfinished exercises as the learning collection evolves.
+- A stratified, reproducible 80/20 train/test split preserves class proportions.
+- KNN uses `StandardScaler` inside a Pipeline. This ensures the scaler is fitted on training data only and avoids test-data leakage.
+- The Decision Tree uses raw feature values; scaling is not required for tree splits.
+- Cross-validation is performed on the training set. The held-out test set is not used for model selection.
+- Accuracy alone is insufficient; inspect class-level precision, recall, F1-score and the confusion matrix.
+- Iris is a small, clean, well-known teaching dataset. Results on it do not demonstrate performance on messy real-world data or prove production readiness.
+
+## Limitations and next steps
+
+This is an educational classification project, not a deployed production service. A stronger real-world portfolio project would require a domain-relevant dataset, data-quality checks, thoughtful EDA, baseline comparisons, validation on representative data and a clear explanation of business impact.
 
 ## Author
 
-**Shivam Kumar**
-
-- GitHub: [@ShivamSunny26](https://github.com/ShivamSunny26)
+**Shivam Kumar** · [GitHub](https://github.com/ShivamSunny26)
