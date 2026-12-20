@@ -1,7 +1,25 @@
-.env
-.venv/
-venv/
+# Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated model artifacts and reports
+artifacts/
+reports/
+*.joblib
+
+# OS/editor
 .DS_Store
+.vscode/
+.idea/
