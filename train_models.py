@@ -6,6 +6,8 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import cross_val_score
 from sklearn.neighbors import KNeighborsClassifier
@@ -18,14 +20,21 @@ from iris import RANDOM_STATE, split_iris_data
 ARTIFACT_DIR = Path("artifacts")
 
 def build_models():
-    """Return comparable pipelines; scaling is applied only to KNN."""
+    """Return four comparable baselines with scaling where appropriate."""
     return {
         "K-Nearest Neighbors": Pipeline([
             ("scaler", StandardScaler()),
             ("classifier", KNeighborsClassifier(n_neighbors=5)),
         ]),
+        "Logistic Regression": Pipeline([
+            ("scaler", StandardScaler()),
+            ("classifier", LogisticRegression(max_iter=1000, random_state=RANDOM_STATE)),
+        ]),
         "Decision Tree": Pipeline([
             ("classifier", DecisionTreeClassifier(random_state=RANDOM_STATE, max_depth=4)),
+        ]),
+        "Random Forest": Pipeline([
+            ("classifier", RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE)),
         ]),
     }
 
